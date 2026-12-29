@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>First Pay</title>
+    <script>
+      // Redirect direct deep links on GitHub Pages back to index.html with hash routing
+      (function () {
+        var loc = window.location;
+        var pathParts = loc.pathname.split('/').filter(Boolean);
+        var isGithubPages = loc.hostname.endsWith('.github.io');
+        var baseSegments = isGithubPages && pathParts.length > 0 ? 1 : 0;
+        var basePath = baseSegments > 0 ? '/' + pathParts.slice(0, baseSegments).join('/') + '/' : '/';
+        var routePath = '/' + pathParts.slice(baseSegments).join('/');
+        loc.replace(basePath + '#' + (routePath === '/' ? '/' : routePath) + loc.search);
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

@@ -64,7 +64,7 @@ import {
   DEFAULT_TUTORIALS,
 } from './data/defaults';
 import { getTranslator } from './i18n/translations';
-import { isAdminRoute, isSafeHttpUrl, PAGE_TO_PATH, pathToPage } from './router';
+import { getCurrentPage, isAdminRoute, isSafeHttpUrl, syncBrowserUrl } from './router';
 import type {
   AdminEmailRecord,
   AdminSessionUser,
@@ -135,7 +135,7 @@ const PUBLIC_PAGES = new Set<AppPage>([
 ]);
 
 function FirstPayApp() {
-  const [page, setPageState] = useState<AppPage>(() => pathToPage(window.location.pathname));
+  const [page, setPageState] = useState<AppPage>(() => getCurrentPage());
   const [lang, setLangState] = useState<Lang>(() => {
     try {
       const saved = localStorage.getItem('fp_lang');
@@ -250,29 +250,26 @@ function FirstPayApp() {
         clearAdminSession();
       }
       setPageState(target);
-      const nextPath = PAGE_TO_PATH[target] || '/';
-      if (window.location.pathname !== nextPath) {
-        if (replace) {
-          window.history.replaceState({ page: target }, '', nextPath);
-        } else {
-          window.history.pushState({ page: target }, '', nextPath);
-        }
-      }
+      syncBrowserUrl(target, replace);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [firebaseUser, clearAdminSession]
   );
 
   useEffect(() => {
-    const onPopState = () => {
-      const nextPage = pathToPage(window.location.pathname);
+    const onRouteChange = () => {
+      const nextPage = getCurrentPage();
       if (!isAdminRoute(nextPage)) {
         clearAdminSession();
       }
       setPageState(nextPage);
     };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    window.addEventListener('popstate', onRouteChange);
+    window.addEventListener('hashchange', onRouteChange);
+    return () => {
+      window.removeEventListener('popstate', onRouteChange);
+      window.removeEventListener('hashchange', onRouteChange);
+    };
   }, [clearAdminSession]);
 
   // Guard /admin/dashboard if no active in-memory admin session & gate

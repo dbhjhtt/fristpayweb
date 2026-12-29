@@ -1,11 +1,12 @@
 import React from 'react';
+import { resolveAssetUrl } from '../router';
 import type { WalletAccountProvider } from '../types';
 
 export const PAYMENT_PROVIDER_LOGO_URLS: Record<WalletAccountProvider, string> = {
-  bkash: '/assets/aistudio/image_90578cd2.png',
-  nagad: '/assets/aistudio/image_55103345.png',
-  upay: '/assets/aistudio/image_c78d9948.png',
-  bkash_agent: '/assets/aistudio/image_c3db51ab.png',
+  bkash: resolveAssetUrl('assets/aistudio/image_90578cd2.png'),
+  nagad: resolveAssetUrl('assets/aistudio/image_55103345.png'),
+  upay: resolveAssetUrl('assets/aistudio/image_c78d9948.png'),
+  bkash_agent: resolveAssetUrl('assets/aistudio/image_c3db51ab.png'),
 };
 
 export const PAYMENT_PROVIDER_LABELS: Record<WalletAccountProvider, string> = {

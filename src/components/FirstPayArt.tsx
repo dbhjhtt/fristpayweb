@@ -1,8 +1,9 @@
 import React from 'react';
 import type { TutorialItem } from '../types';
+import { resolveAssetUrl } from '../router';
 import { PaymentProviderLogo } from './PaymentProviderLogo';
 
-export const FIRST_PAY_LOGO_URL = '/assets/aistudio/20261227_014953_47933e99.png';
+export const FIRST_PAY_LOGO_URL = resolveAssetUrl('assets/aistudio/20261227_014953_47933e99.png');
 
 export const FirstPayLogoMark: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
   <img
