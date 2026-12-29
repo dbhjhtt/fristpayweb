@@ -1,0 +1,586 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account, balances, linked mobile wallets, and daily activity counters.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "balanceBdt": { "type": "number" },
+        "usdtBalance": { "type": "number" },
+        "rewardPoints": { "type": "number" },
+        "chanceBalance": { "type": "number" },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9]+$" },
+        "referredBy": { "type": "string", "maxLength": 20 },
+        "phone": { "type": "string", "maxLength": 20 },
+        "nagadNumber": { "type": "string", "maxLength": 20 },
+        "bkashNumber": { "type": "string", "maxLength": 20 },
+        "dailyCheckInAt": { "type": "string", "maxLength": 16 },
+        "todayBuyBdt": { "type": "number" },
+        "todaySellBdt": { "type": "number" },
+        "todayRewardsPts": { "type": "number" },
+        "todayDate": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "displayName", "email", "role", "status",
+        "balanceBdt", "usdtBalance", "rewardPoints", "chanceBalance",
+        "referralCode", "todayBuyBdt", "todaySellBdt", "todayRewardsPts",
+        "todayDate", "createdAt", "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "Admin Record",
+      "description": "Explicit administrator privilege document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AdminEmailRecord": {
+      "title": "Authorized Admin Email",
+      "description": "Email address authorized to access and control the Admin Panel upon verified sign-in.",
+      "type": "object",
+      "properties": {
+        "emailKey": { "type": "string", "minLength": 3, "maxLength": 128, "pattern": "^[a-z0-9_]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "addedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["emailKey", "email", "addedBy", "createdAt"]
+    },
+    "Deposit": {
+      "title": "Deposit Request",
+      "description": "User USDT buy/deposit request awaiting admin verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "amountUsdt": { "type": "number" },
+        "amountBdt": { "type": "number" },
+        "rateBdt": { "type": "number" },
+        "method": { "type": "string", "enum": ["nagad", "bkash", "usdt"] },
+        "senderNumber": { "type": "string", "maxLength": 120 },
+        "receiverNumber": { "type": "string", "maxLength": 120 },
+        "txRef": { "type": "string", "maxLength": 100 },
+        "screenshotUrl": { "type": "string", "maxLength": 500 },
+        "hasProof": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "userName", "userEmail",
+        "amountUsdt", "amountBdt", "rateBdt", "method",
+        "senderNumber", "txRef", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal Request",
+      "description": "User USDT sell/withdrawal request awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "amountUsdt": { "type": "number" },
+        "amountBdt": { "type": "number" },
+        "rateBdt": { "type": "number" },
+        "method": { "type": "string", "enum": ["nagad", "bkash"] },
+        "receiveNumber": { "type": "string", "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "userName", "userEmail",
+        "amountUsdt", "amountBdt", "rateBdt", "method",
+        "receiveNumber", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User saved payout wallets (Nagad & bKash) keyed by user UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nagadNumber": { "type": "string", "maxLength": 20 },
+        "bkashNumber": { "type": "string", "maxLength": 20 },
+        "preferredMethod": { "type": "string", "enum": ["nagad", "bkash"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nagadNumber", "bkashNumber", "preferredMethod", "updatedAt"]
+    },
+    "WalletAccount": {
+      "title": "Wallet Account",
+      "description": "User-linked bKash, Nagad, Upay, or bKash Agent payout account protected by a salted SHA-256 PIN hash (never plaintext).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["bkash", "nagad", "upay", "bkash_agent"] },
+        "accountNumber": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "label": { "type": "string", "maxLength": 40 },
+        "disabled": { "type": "boolean" },
+        "autoPayEnabled": { "type": "boolean" },
+        "autoPayLimitBdt": { "type": "number" },
+        "pinSalt": { "type": "string", "minLength": 16, "maxLength": 64, "pattern": "^[a-f0-9]+$" },
+        "pinHash": { "type": "string", "minLength": 64, "maxLength": 128, "pattern": "^[a-f0-9]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "provider", "accountNumber", "pinSalt", "pinHash", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Unified buy, sell, reward, or referral ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["buy", "sell", "reward", "referral"] },
+        "amountUsdt": { "type": "number" },
+        "amountBdt": { "type": "number" },
+        "rateBdt": { "type": "number" },
+        "method": { "type": "string", "enum": ["nagad", "bkash", "usdt", "reward"] },
+        "accountNumber": { "type": "string", "maxLength": 120 },
+        "txRef": { "type": "string", "maxLength": 100 },
+        "screenshotUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "userId", "userName", "userEmail", "type",
+        "amountUsdt", "amountBdt", "rateBdt", "method",
+        "accountNumber", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Tracks invited team members and referral commission rewards.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referrerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9]+$" },
+        "commissionBdt": { "type": "number" },
+        "rewardPts": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "credited"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "referrerId", "referredId", "referredName",
+        "referralCode", "commissionBdt", "rewardPts", "status", "createdAt"
+      ]
+    },
+    "RewardRecord": {
+      "title": "Reward Record",
+      "description": "Daily check-ins, completed earning tasks, and opened Reward Center chances.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["checkin", "task", "chance_open"] },
+        "taskId": { "type": "string", "maxLength": 64 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "pointsDelta": { "type": "number" },
+        "chancesDelta": { "type": "number" },
+        "prizeLabel": { "type": "string", "maxLength": 100 },
+        "dateKey": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "kind", "title", "pointsDelta", "chancesDelta", "dateKey", "createdAt"]
+    },
+    "EarnTask": {
+      "title": "Earn Task",
+      "description": "Catalog of tasks users can complete to earn reward points and chances.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "points": { "type": "number" },
+        "chances": { "type": "number" },
+        "category": { "type": "string", "enum": ["daily", "wallet", "trading", "social"] },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "points", "chances", "category", "active", "sortOrder", "updatedAt"]
+    },
+    "Tutorial": {
+      "title": "Tutorial",
+      "description": "Step-by-step guides shown on the Home dashboard and Tutorials page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["usdt", "nagad", "bkash", "earn", "team"] },
+        "duration": { "type": "string", "maxLength": 24 },
+        "videoUrl": { "type": "string", "maxLength": 500 },
+        "thumbnailUrl": { "type": "string", "maxLength": 500 },
+        "slot": { "type": "number" },
+        "steps": { "type": "array" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "subtitle", "category", "steps", "active", "sortOrder", "updatedAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Promotional slider banners displayed in the Reward Center section.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kicker": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 90 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "ctaLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "targetPage": { "type": "string", "enum": ["rewards", "earn", "team", "buy", "sell"] },
+        "theme": { "type": "string", "enum": ["trophy", "bonus", "team"] },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "kicker", "title", "description", "ctaLabel", "targetPage", "theme", "active", "sortOrder", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "App Settings",
+      "description": "Global exchange rates, website content, merchant payment numbers, reward rates, and commission settings.",
+      "type": "object",
+      "properties": {
+        "buyRateBdt": { "type": "number" },
+        "sellRateBdt": { "type": "number" },
+        "minBuyUsdt": { "type": "number" },
+        "minSellUsdt": { "type": "number" },
+        "referralBonusPts": { "type": "number" },
+        "referralCommissionPct": { "type": "number" },
+        "dailyCheckInPts": { "type": "number" },
+        "chanceCostPts": { "type": "number" },
+        "merchantNagad": { "type": "string", "maxLength": 24 },
+        "merchantBkash": { "type": "string", "maxLength": 24 },
+        "merchantUpay": { "type": "string", "maxLength": 24 },
+        "bkashEnabled": { "type": "boolean" },
+        "nagadEnabled": { "type": "boolean" },
+        "upayEnabled": { "type": "boolean" },
+        "minDepositBdt": { "type": "number" },
+        "minWithdrawBdt": { "type": "number" },
+        "depositInstructions": { "type": "string", "maxLength": 600 },
+        "buyComingSoon": { "type": "boolean" },
+        "buyBonusPct": { "type": "number" },
+        "minBuyBdt": { "type": "number" },
+        "maxBuyBdt": { "type": "number" },
+        "usdtBscAddress": { "type": "string", "maxLength": 120 },
+        "supportEmail": { "type": "string", "maxLength": 120 },
+        "supportTelegram": { "type": "string", "maxLength": 100 },
+        "siteTagline": { "type": "string", "maxLength": 80 },
+        "siteNotice": { "type": "string", "maxLength": 220 },
+        "inviteLinkUrl": { "type": "string", "maxLength": 500 },
+        "totalEarningBdt": { "type": "number" },
+        "totalPoints": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "buyRateBdt", "sellRateBdt", "minBuyUsdt", "minSellUsdt",
+        "referralBonusPts", "referralCommissionPct", "dailyCheckInPts",
+        "chanceCostPts", "merchantNagad", "merchantBkash",
+        "supportEmail", "supportTelegram", "updatedAt"
+      ]
+    },
+    "PublicStats": {
+      "title": "Public Platform Stats",
+      "description": "Non-PII aggregate member counter displayed on the public homepage.",
+      "type": "object",
+      "properties": {
+        "totalMembers": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["totalMembers", "updatedAt"]
+    },
+    "EarningReport": {
+      "title": "Daily Total Earning Report",
+      "description": "Audit history of admin updates to total website earning.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "previousTotalBdt": { "type": "number" },
+        "newTotalBdt": { "type": "number" },
+        "deltaBdt": { "type": "number" },
+        "note": { "type": "string", "maxLength": 200 },
+        "updatedBy": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "dateKey", "previousTotalBdt", "newTotalBdt", "deltaBdt", "updatedBy", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Broadcast notifications displayed in the notification bell drawer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 280 },
+        "kind": { "type": "string", "enum": ["promo", "rate", "reward", "system"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "message", "kind", "active", "createdAt"]
+    },
+    "ReferralCode": {
+      "title": "Referral Code Lookup",
+      "description": "Non-PII mapping from an uppercase referral code to its owning UID for safe team linking.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 20, "pattern": "^[A-Z0-9]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerId", "ownerName", "createdAt"]
+    },
+    "PaymentProof": {
+      "title": "Payment Proof Screenshot",
+      "description": "Compressed deposit payment screenshot stored separately from list documents for admin review.",
+      "type": "object",
+      "properties": {
+        "depositId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dataUrl": { "type": "string", "maxLength": 150000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["depositId", "userId", "dataUrl", "createdAt"]
+    },
+    "UsedTxRef": {
+      "title": "Used Transaction Reference",
+      "description": "Unique index preventing duplicate deposit Transaction IDs across submissions.",
+      "type": "object",
+      "properties": {
+        "refKey": { "type": "string", "minLength": 3, "maxLength": 100, "pattern": "^[A-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "depositId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["refKey", "userId", "depositId", "createdAt"]
+    },
+    "PaymentNumber": {
+      "title": "Admin Payment Number",
+      "description": "Admin-managed bKash and Nagad receiving numbers synced live to the deposit form.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "method": { "type": "string", "enum": ["bkash", "nagad", "upay"] },
+        "number": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "label": { "type": "string", "maxLength": 40 },
+        "instructions": { "type": "string", "maxLength": 400 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "method", "number", "active", "sortOrder", "updatedAt"]
+    },
+    "SupportLink": {
+      "title": "Support Link",
+      "description": "Admin-managed Help & Support external links and custom icons.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 140 },
+        "url": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "iconKey": { "type": "string", "enum": ["telegram", "telegram_group", "whatsapp", "facebook", "support", "email", "phone", "globe"] },
+        "iconDataUrl": { "type": "string", "maxLength": 60000 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "url", "iconKey", "active", "sortOrder", "updatedAt"]
+    },
+    "MarketTask": {
+      "title": "Marketplace Task",
+      "description": "Admin-managed YOUR EARNING task marketplace item with fixed 4% reward rate.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["1-199", "200-1k", "1k-4k", "4k-10k", "10k-25k", "25k-50k"] },
+        "taskAmountBdt": { "type": "number" },
+        "rewardRatePct": { "type": "number" },
+        "rewardAmountBdt": { "type": "number" },
+        "paymentProvider": { "type": "string", "enum": ["bkash", "nagad", "upay", "bkash_agent"] },
+        "logoDataUrl": { "type": "string", "maxLength": 60000 },
+        "targetUrl": { "type": "string", "maxLength": 500 },
+        "cancelLimit": { "type": "number" },
+        "cancellationCount": { "type": "number" },
+        "maxClaims": { "type": "number" },
+        "active": { "type": "boolean" },
+        "available": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "name", "category", "taskAmountBdt", "rewardRatePct", "rewardAmountBdt",
+        "cancelLimit", "cancellationCount", "maxClaims", "active", "available",
+        "sortOrder", "createdAt", "updatedAt"
+      ]
+    },
+    "TaskClaim": {
+      "title": "Task Claim Submission",
+      "description": "User claim record for a marketplace task awaiting verified completion and 4% BDT payout.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "taskName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["1-199", "200-1k", "1k-4k", "4k-10k", "10k-25k", "25k-50k"] },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "taskAmountBdt": { "type": "number" },
+        "rewardRatePct": { "type": "number" },
+        "rewardAmountBdt": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["bkash", "nagad", "upay"] },
+        "senderNumber": { "type": "string", "maxLength": 32 },
+        "receiverNumber": { "type": "string", "maxLength": 32 },
+        "txRef": { "type": "string", "maxLength": 64 },
+        "hasProof": { "type": "boolean" },
+        "cancelCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "completed", "rejected", "cancelled"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "taskId", "taskName", "category", "userId", "userName", "userEmail",
+        "taskAmountBdt", "rewardRatePct", "rewardAmountBdt", "cancelCount",
+        "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles, balances, wallets, and daily stats."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Explicit admin UID registry for role checks."
+    },
+    "/deposits/{depositId}": {
+      "schema": { "$ref": "#/entities/Deposit" },
+      "description": "User USDT deposit/buy requests with screenshot URL and TrxID."
+    },
+    "/withdrawals/{withdrawalId}": {
+      "schema": { "$ref": "#/entities/Withdrawal" },
+      "description": "User USDT sell/withdrawal requests."
+    },
+    "/wallets/{userId}": {
+      "schema": { "$ref": "#/entities/Wallet" },
+      "description": "Private saved Nagad and bKash payout wallet settings."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Unified deposit, withdrawal, reward, and referral transaction ledger."
+    },
+    "/referrals/{refId}": {
+      "schema": { "$ref": "#/entities/Referral" },
+      "description": "Referral relationships and team commission records."
+    },
+    "/rewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/RewardRecord" },
+      "description": "Daily check-in, task completion, and chance reward claim logs."
+    },
+    "/rewardClaims/{claimId}": {
+      "schema": { "$ref": "#/entities/RewardRecord" },
+      "description": "Legacy reward claims path kept synchronized for backwards compatibility."
+    },
+    "/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/EarnTask" },
+      "description": "Public earning task catalog managed by admins."
+    },
+    "/tutorials/{tutorialId}": {
+      "schema": { "$ref": "#/entities/Tutorial" },
+      "description": "Public tutorial articles managed by admins."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Public Reward Center promotional slider banners."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Public exchange rate, website content, and reward configuration (document ID 'app')."
+    },
+    "/stats/{statId}": {
+      "schema": { "$ref": "#/entities/PublicStats" },
+      "description": "Public non-PII platform member count (document ID 'public')."
+    },
+    "/earningReports/{reportId}": {
+      "schema": { "$ref": "#/entities/EarningReport" },
+      "description": "Admin-only daily total website earning update history."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Public app notifications and rate updates."
+    },
+    "/referralCodes/{code}": {
+      "schema": { "$ref": "#/entities/ReferralCode" },
+      "description": "Non-PII lookup table from referral code to owner UID."
+    },
+    "/paymentProofs/{depositId}": {
+      "schema": { "$ref": "#/entities/PaymentProof" },
+      "description": "Owner/admin-only compressed deposit screenshot proofs."
+    },
+    "/usedTxRefs/{refKey}": {
+      "schema": { "$ref": "#/entities/UsedTxRef" },
+      "description": "Immutable uniqueness guard preventing duplicate deposit TrxIDs."
+    },
+    "/paymentNumbers/{numberId}": {
+      "schema": { "$ref": "#/entities/PaymentNumber" },
+      "description": "Admin-controlled bKash and Nagad receiving numbers."
+    },
+    "/supportLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/SupportLink" },
+      "description": "Admin-managed Help & Support links, titles, custom icons, and display order."
+    },
+    "/marketTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/MarketTask" },
+      "description": "Admin-managed YOUR EARNING task marketplace items with fixed 4% reward calculation."
+    },
+    "/taskClaims/{claimId}": {
+      "schema": { "$ref": "#/entities/TaskClaim" },
+      "description": "User task claims keyed deterministically by {taskId}_{userId} to prevent duplicates."
+    },
+    "/walletAccounts/{accountId}": {
+      "schema": { "$ref": "#/entities/WalletAccount" },
+      "description": "Private owner-only linked wallet accounts (bKash, Nagad, Upay, bKash Agent) storing only salted SHA-256 PIN hashes."
+    },
+    "/adminEmails/{emailKey}": {
+      "schema": { "$ref": "#/entities/AdminEmailRecord" },
+      "description": "Admin-managed allowlist of email addresses authorized for full Admin Panel access."
+    }
+  }
+}

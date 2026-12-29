@@ -1,0 +1,6 @@
+{
+  "name": "First Pay",
+  "description": "Earn • Redeem • Grow — Modern BDT & USDT rewards dashboard with Buy, Sell, Earn, Team referrals, Reward Center, Tutorials, and Admin Panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
