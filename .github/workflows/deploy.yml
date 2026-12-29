@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'master']
   workflow_dispatch:
 
 permissions:
@@ -26,13 +26,21 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: bun install --frozen-lockfile || bun install
 
       - name: Build static site
-        run: npx vite build
+        run: bunx vite build
         env:
           VITE_BASE_PATH: './'
+
+      - name: Verify build output
+        run: ls -la dist/index.html
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
